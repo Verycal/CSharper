@@ -1,6 +1,5 @@
-﻿using Csharperapp.Domain;
+using Csharperapp.Domain;
 using Csharperapp.Application.Models;
-using Csharperapp.Presentation.Models;
 using Csharperapp.Infrastructure;
 
 namespace Csharperapp.Application;
