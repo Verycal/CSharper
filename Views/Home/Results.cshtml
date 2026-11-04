@@ -1,0 +1,4 @@
+@model ResultsPageModel
+<h1>Quiz complete!</h1>
+<p>Your score: <strong>@Model.Score / @Model.TotalQuestions</strong></p>
+<a asp-controller="Home" asp-action="Index">Start another quiz</a>

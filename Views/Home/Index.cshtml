@@ -1,0 +1,28 @@
+@model List<Category>
+
+<h1>Choose a category</h1>
+<p>Select a topic to start your C# quiz.</p>
+
+<div class="grid">
+    @foreach (var category in Model)
+    {
+        <section class="card">
+            <h2>@category.Name</h2>
+
+            <p>
+                @category.Count questions ·
+                @category.Seconds seconds per question
+            </p>
+
+            <form asp-controller="Quiz" asp-action="Start" method="post">
+                <input type="hidden"
+                       name="categoryId"
+                       value="@category.Id" />
+
+                <button type="submit" disabled="@(category.Count == 0)">
+                    Play Now
+                </button>
+            </form>
+        </section>
+    }
+</div>

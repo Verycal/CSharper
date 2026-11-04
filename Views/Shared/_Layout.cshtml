@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CSharper</title>
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body>
+    <header>
+        <nav>
+            <a asp-controller="Home" asp-action="Index">
+                <strong>CSharper</strong>
+            </a>
+
+            <div class="links">
+                @if (Context.Session.GetInt32("UserId") != null)
+                {
+                    <a asp-controller="Account" asp-action="Profile">Profile</a>
+
+                    @if (Context.Session.GetString("Role") == "admin")
+                    {
+                        <a asp-controller="Admin" asp-action="Index">Admin</a>
+                    }
+
+                    <form asp-controller="Account" asp-action="Logout" method="post">
+                        <button type="submit">Log out</button>
+                    </form>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login">Log in</a>
+                    <a asp-controller="Account" asp-action="Register">Register</a>
+                }
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        @RenderBody()
+    </main>
+</body>
+</html>

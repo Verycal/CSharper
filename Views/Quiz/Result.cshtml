@@ -1,0 +1,23 @@
+@model Attempt
+
+<section class="card">
+    <h1>Quiz complete!</h1>
+
+    <p>@Model.Category</p>
+
+    <h2>@Model.Correct / @Model.Total correct</h2>
+
+    <p>
+        Percentage:
+        @(Model.Total == 0 ? 0 : Math.Round(100.0 * Model.Correct / Model.Total))%
+    </p>
+
+    <p>Base points: @Model.Points</p>
+    <p>Speed bonus: @Model.Bonus</p>
+
+    <h2>Total points: @(Model.Points + Model.Bonus)</h2>
+
+    <a class="button" asp-controller="Home" asp-action="Index">
+        Back to categories
+    </a>
+</section>

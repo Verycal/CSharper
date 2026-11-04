@@ -1,0 +1,46 @@
+@model List<Attempt>
+
+<section class="card">
+    <h1>Profile</h1>
+
+    <p>Welcome, @Context.Session.GetString("Name")</p>
+
+    <form asp-action="UpdateName" method="post">
+        <label>
+            Change name
+            <input name="name"
+                   value="@Context.Session.GetString("Name")"
+                   maxlength="60"
+                   required />
+        </label>
+
+        <button type="submit">Save name</button>
+    </form>
+</section>
+
+<h2>Your quiz history</h2>
+
+<section class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Category</th>
+                <th>Correct</th>
+                <th>Points</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var attempt in Model)
+            {
+                <tr>
+                    <td>@attempt.Date.ToString("yyyy-MM-dd")</td>
+                    <td>@attempt.Category</td>
+                    <td>@attempt.Correct / @attempt.Total</td>
+                    <td>@(attempt.Points + attempt.Bonus)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</section>

@@ -1,0 +1,13 @@
+<section class="card">
+    <h1>@(ViewBag.Correct ? "Correct!" : "Incorrect")</h1>
+
+    <p>
+        Correct answer:
+        <strong>@ViewBag.Answer</strong>
+    </p>
+
+    <p>@ViewBag.Explanation</p>
+    <p>Points earned: @ViewBag.Points</p>
+
+    <a class="button" asp-action="Play">Next question</a>
+</section>

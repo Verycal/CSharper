@@ -1,0 +1,78 @@
+@model Question
+
+<section class="card">
+    <p>Question @ViewBag.Number of @ViewBag.Total</p>
+
+    <h2>@Model.Text</h2>
+
+    <p>
+        Time left:
+        <strong id="timer">@ViewBag.Seconds</strong>s
+    </p>
+
+    <form id="answerForm" asp-action="Answer" method="post">
+        @Html.AntiForgeryToken()
+
+        <input type="hidden" name="questionId" value="@Model.Id" />
+
+        @foreach (var choice in Model.Choices)
+        {
+            <label class="choice">
+                <input type="radio"
+                       name="choiceId"
+                       value="@choice.Id"
+                       required />
+                @choice.Text
+            </label>
+        }
+
+        <button id="send" type="submit">Submit answer</button>
+    </form>
+</section>
+
+<script>
+    let left = @ViewBag.Seconds;
+    let sent = false;
+
+    const timerText = document.getElementById("timer");
+    const form = document.getElementById("answerForm");
+    const button = document.getElementById("send");
+
+    // Submit without an answer when the time runs out.
+    function timeUp() {
+        if (sent) return;
+
+        sent = true;
+        clearInterval(timer);
+
+        // Remove required so the form can submit without a choice.
+        form.querySelectorAll('input[type="radio"]').forEach(input => {
+            input.required = false;
+        });
+
+        button.disabled = true;
+        form.requestSubmit();
+    }
+
+    // Continue counting from the remaining time.
+    const timer = setInterval(() => {
+        left = Math.max(0, left - 1);
+        timerText.textContent = left;
+
+        if (left === 0) {
+            timeUp();
+        }
+    }, 1000);
+
+    // Prevent submitting the same answer twice.
+    form.addEventListener("submit", () => {
+        sent = true;
+        clearInterval(timer);
+        button.disabled = true;
+    });
+
+    // The question may already have expired before the page loaded.
+    if (left <= 0) {
+        timeUp();
+    }
+</script>

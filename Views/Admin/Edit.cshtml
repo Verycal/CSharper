@@ -1,0 +1,69 @@
+@model QuestionForm
+
+<section class="card">
+    <h1>@(Model.Id == 0 ? "Add question" : "Edit question")</h1>
+
+    <form asp-action="Edit" method="post">
+        @Html.AntiForgeryToken()
+
+        <input type="hidden" asp-for="Id" />
+
+        <div asp-validation-summary="All" class="error"></div>
+
+        <label>
+            Category
+            <select asp-for="CategoryId" required>
+                <option value="">Choose a category</option>
+
+                @foreach (Category category in ViewBag.Categories)
+                {
+                    <option value="@category.Id">@category.Name</option>
+                }
+            </select>
+        </label>
+
+        <label>
+            Question
+            <input asp-for="Text" maxlength="500" required />
+        </label>
+
+        <label>
+            Explanation
+            <input asp-for="Explanation" maxlength="500" required />
+        </label>
+
+        <label>
+            Answer A
+            <input asp-for="A" maxlength="300" required />
+        </label>
+
+        <label>
+            Answer B
+            <input asp-for="B" maxlength="300" required />
+        </label>
+
+        <label>
+            Answer C
+            <input asp-for="C" maxlength="300" required />
+        </label>
+
+        <label>
+            Answer D
+            <input asp-for="D" maxlength="300" required />
+        </label>
+
+        <label>
+            Correct answer
+            <select asp-for="Correct" required>
+                <option value="0">A</option>
+                <option value="1">B</option>
+                <option value="2">C</option>
+                <option value="3">D</option>
+            </select>
+        </label>
+
+        <button type="submit">Save question</button>
+
+        <a asp-action="Index">Cancel</a>
+    </form>
+</section>

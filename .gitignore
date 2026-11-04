@@ -1,0 +1,13 @@
+bin/
+obj/
+.vs/
+.vscode/
+*.user
+*.suo
+
+# Local settings and passwords
+appsettings.json
+appsettings.Development.json
+.env
+.env.*
+secrets.json
