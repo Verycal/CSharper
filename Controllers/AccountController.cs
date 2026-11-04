@@ -1,14 +1,15 @@
-using Csharperapp.Models;
-using Csharperapp.Services;
+﻿using Csharperapp.Domain;
+using Csharperapp.Presentation.Models;
+using Csharperapp.Application;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Csharperapp.Controllers;
 
 public class AccountController : Controller
 {
-    private readonly DatabaseService db;
+    private readonly AccountService db;
 
-    public AccountController(DatabaseService database)
+    public AccountController(AccountService database)
     {
         db = database;
     }
@@ -96,7 +97,7 @@ public class AccountController : Controller
         if (id == null)
             return RedirectToAction("Login");
 
-        return View(db.History(id.Value));
+        return View(db.GetHistory(id.Value));
     }
 
     [HttpPost]
@@ -118,7 +119,7 @@ public class AccountController : Controller
 
         try
         {
-            db.UpdateProfile(id.Value, name);
+            db.UpdateName(id.Value, name);
             HttpContext.Session.SetString("Name", name);
         }
         catch (MySqlConnector.MySqlException ex) when (ex.Number == 1062)
@@ -130,3 +131,7 @@ public class AccountController : Controller
         return RedirectToAction("Profile");
     }
 }
+
+
+
+

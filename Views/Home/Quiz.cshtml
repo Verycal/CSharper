@@ -1,4 +1,4 @@
-@model QuizPageModel
+﻿@model QuizPageModel
 <h1>Question @Model.CurrentNumber of @Model.TotalQuestions</h1>
 <h2>@Model.Question.Text</h2>
 <form asp-controller="Home" asp-action="Answer" method="post">
@@ -13,3 +13,4 @@
     }
     <button type="submit">Next</button>
 </form>
+

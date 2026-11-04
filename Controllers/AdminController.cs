@@ -1,14 +1,15 @@
-using Csharperapp.Models;
-using Csharperapp.Services;
+﻿using Csharperapp.Domain;
+using Csharperapp.Presentation.Models;
+using Csharperapp.Application;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Csharperapp.Controllers;
 
 public class AdminController : Controller
 {
-    private readonly DatabaseService db;
+    private readonly AdminService db;
 
-    public AdminController(DatabaseService database)
+    public AdminController(AdminService database)
     {
         db = database;
     }
@@ -25,7 +26,7 @@ public class AdminController : Controller
         if (!IsAdmin())
             return Forbid();
 
-        return View(db.AdminQuestions());
+        return View(db.GetQuestions());
     }
 
     [HttpGet]
@@ -34,13 +35,13 @@ public class AdminController : Controller
         if (!IsAdmin())
             return Forbid();
 
-        ViewBag.Categories = db.Categories();
+        ViewBag.Categories = db.GetCategories();
 
         // An ID of 0 means creating a new question.
         if (id == 0)
             return View(new QuestionForm());
 
-        var question = db.GetQuestionForm(id);
+        var question = db.GetQuestion(id);
 
         if (question == null)
             return NotFound();
@@ -56,7 +57,7 @@ public class AdminController : Controller
             return Forbid();
 
         // Make sure the selected category exists.
-        if (!db.Categories().Any(c => c.Id == form.CategoryId))
+        if (!db.CategoryExists(form.CategoryId))
         {
             ModelState.AddModelError(
                 "CategoryId",
@@ -66,7 +67,7 @@ public class AdminController : Controller
 
         if (!ModelState.IsValid)
         {
-            ViewBag.Categories = db.Categories();
+            ViewBag.Categories = db.GetCategories();
             return View(form);
         }
 
@@ -87,3 +88,8 @@ public class AdminController : Controller
         return RedirectToAction("Index");
     }
 }
+
+
+
+
+

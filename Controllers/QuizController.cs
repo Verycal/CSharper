@@ -1,16 +1,15 @@
-using Csharperapp.Models;
-using Csharperapp.Services;
+﻿using Csharperapp.Application;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Csharperapp.Controllers;
 
 public class QuizController : Controller
 {
-    private readonly DatabaseService db;
+    private readonly QuizService quiz;
 
-    public QuizController(DatabaseService database)
+    public QuizController(QuizService quizService)
     {
-        db = database;
+        quiz = quizService;
     }
 
     [HttpPost]
@@ -22,15 +21,12 @@ public class QuizController : Controller
         if (userId == null)
             return RedirectToAction("Login", "Account");
 
-        var category = db.Categories()
-            .FirstOrDefault(c => c.Id == categoryId);
+        int? attemptId = quiz.StartQuiz(userId.Value, categoryId);
 
-        if (category == null || !category.CanStart())
+        if (attemptId == null)
             return RedirectToAction("Index", "Home");
 
-        int attemptId = db.StartAttempt(userId.Value, categoryId);
-
-        HttpContext.Session.SetInt32("Attempt", attemptId);
+        HttpContext.Session.SetInt32("Attempt", attemptId.Value);
         HttpContext.Session.SetInt32("Category", categoryId);
         HttpContext.Session.SetInt32("Position", 0);
         HttpContext.Session.Remove("QuestionStarted");
@@ -49,13 +45,16 @@ public class QuizController : Controller
         if (categoryId == null || attemptId == null)
             return RedirectToAction("Index", "Home");
 
-        var questions = db.Questions(categoryId.Value);
+        var (category, questions) = quiz.GetQuiz(categoryId.Value);
         int index = HttpContext.Session.GetInt32("Position") ?? 0;
+
+        if (category == null)
+            return RedirectToAction("Index", "Home");
 
         // Finish the quiz when all questions are answered.
         if (index >= questions.Count)
         {
-            db.Finish(attemptId.Value);
+            quiz.FinishQuiz(attemptId.Value);
 
             HttpContext.Session.Remove("Attempt");
             HttpContext.Session.Remove("Category");
@@ -65,13 +64,7 @@ public class QuizController : Controller
             return RedirectToAction("Result", new { id = attemptId.Value });
         }
 
-        var category = db.Categories()
-            .FirstOrDefault(c => c.Id == categoryId.Value);
-
-        if (category == null)
-            return RedirectToAction("Index", "Home");
-
-        // Start the timer only once for each question.
+        // Keep the original start time after a refresh.
         string? startText = HttpContext.Session.GetString("QuestionStarted");
 
         if (!long.TryParse(startText, out long started))
@@ -84,16 +77,7 @@ public class QuizController : Controller
             );
         }
 
-        // Refreshing the page keeps the original start time.
-        long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-        long elapsed = Math.Max(0, now - started);
-
-        int remaining = (int)Math.Max(
-            0,
-            Math.Ceiling((category.Seconds * 1000L - elapsed) / 1000.0)
-        );
-
-        ViewBag.Seconds = remaining;
+        ViewBag.Seconds = quiz.GetRemainingSeconds(category, started);
         ViewBag.Number = index + 1;
         ViewBag.Total = questions.Count;
 
@@ -111,10 +95,10 @@ public class QuizController : Controller
         if (userId == null || categoryId == null || attemptId == null)
             return RedirectToAction("Login", "Account");
 
-        var questions = db.Questions(categoryId.Value);
+        var (category, questions) = quiz.GetQuiz(categoryId.Value);
         int index = HttpContext.Session.GetInt32("Position") ?? 0;
 
-        // Only accept an answer for the current question.
+        // Only accept answers for the current question.
         if (index >= questions.Count || questions[index].Id != questionId)
             return RedirectToAction("Play");
 
@@ -123,48 +107,27 @@ public class QuizController : Controller
         if (!long.TryParse(startText, out long started))
             return RedirectToAction("Play");
 
-        long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-        int elapsed = (int)Math.Clamp(now - started, 0L, 120000L);
-
-        var category = db.Categories()
-            .FirstOrDefault(c => c.Id == categoryId.Value);
-
         if (category == null)
             return RedirectToAction("Index", "Home");
 
-        var question = questions[index];
+        long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        int elapsed = (int)Math.Clamp(now - started, 0L, 120000L);
 
-        // The question model checks the answer and calculates points.
-        AnswerScore score = question.CheckAnswer(
+        var result = quiz.SubmitAnswer(
+            attemptId.Value,
+            questions[index],
             choiceId,
             elapsed,
             category
         );
 
-        var chosen = question.Choices
-            .FirstOrDefault(c => c.Id == choiceId);
-
-        // An expired answer does not count as a selected choice.
-        int? savedChoice = category.IsWithinTime(elapsed)
-            ? chosen?.Id
-            : null;
-
-        db.SaveAnswer(
-            attemptId.Value,
-            questionId,
-            savedChoice,
-            elapsed,
-            score.Points,
-            score.Bonus
-        );
-
         HttpContext.Session.SetInt32("Position", index + 1);
         HttpContext.Session.Remove("QuestionStarted");
 
-        ViewBag.Correct = score.Correct;
-        ViewBag.Answer = question.GetCorrectChoice()?.Text ?? "";
-        ViewBag.Explanation = question.Explanation;
-        ViewBag.Points = score.Total;
+        ViewBag.Correct = result.Correct;
+        ViewBag.Answer = result.Answer;
+        ViewBag.Explanation = result.Explanation;
+        ViewBag.Points = result.Points;
 
         return View("Feedback");
     }
@@ -176,7 +139,7 @@ public class QuizController : Controller
         if (userId == null)
             return RedirectToAction("Login", "Account");
 
-        var result = db.Result(id, userId.Value);
+        var result = quiz.GetResult(id, userId.Value);
 
         if (result == null)
             return NotFound();
@@ -184,3 +147,4 @@ public class QuizController : Controller
         return View(result);
     }
 }
+

@@ -1,5 +1,7 @@
+﻿
+using Csharperapp.Domain;
 
-namespace Csharperapp.Models;
+namespace Csharperapp.Presentation.Models;
 
 public class QuizQuestion
 {
@@ -26,3 +28,5 @@ public class ResultsPageModel
     public int Score { get; set; }
     public int TotalQuestions { get; set; }
 }
+
+

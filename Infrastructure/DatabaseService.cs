@@ -1,8 +1,9 @@
-using Csharperapp.Models;
+﻿using Csharperapp.Domain;
+using Csharperapp.Presentation.Models;
 using MySqlConnector;
 using Microsoft.AspNetCore.Identity;
 
-namespace Csharperapp.Services;
+namespace Csharperapp.Infrastructure;
 
 public class DatabaseService
 {
@@ -583,3 +584,7 @@ public class DatabaseService
         cmd.ExecuteNonQuery();
     }
 }
+
+
+
+

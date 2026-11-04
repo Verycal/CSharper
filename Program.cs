@@ -1,4 +1,5 @@
-using Csharperapp.Services;
+﻿using Csharperapp.Application;
+using Csharperapp.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -6,6 +7,11 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession();
 
+// Register application and database services.
+builder.Services.AddScoped<QuizService>();
+builder.Services.AddScoped<AccountService>();
+builder.Services.AddScoped<AdminService>();
+builder.Services.AddScoped<HomeService>();
 builder.Services.AddScoped<DatabaseService>();
 
 var app = builder.Build();
@@ -27,3 +33,6 @@ app.MapControllerRoute(
 );
 
 app.Run();
+
+
+

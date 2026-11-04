@@ -1,13 +1,13 @@
-using Csharperapp.Services;
+﻿using Csharperapp.Application;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Csharperapp.Controllers;
 
 public class HomeController : Controller
 {
-    private readonly DatabaseService db;
+    private readonly HomeService db;
 
-    public HomeController(DatabaseService database)
+    public HomeController(HomeService database)
     {
         db = database;
     }
@@ -19,6 +19,8 @@ public class HomeController : Controller
             return RedirectToAction("Login", "Account");
         }
 
-        return View(db.Categories());
+        return View(db.GetCategories());
     }
 }
+
+
