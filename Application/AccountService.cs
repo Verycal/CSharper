@@ -1,4 +1,6 @@
-﻿using Csharperapp.Infrastructure;
+﻿using Csharperapp.Domain;
+using Csharperapp.Infrastructure;
+using Csharperapp.Application.Models;
 using Csharperapp.Presentation.Models;
 
 namespace Csharperapp.Application;
@@ -22,7 +24,7 @@ public class AccountService
         return db.Login(form);
     }
 
-    public object GetHistory(int userId)
+    public List<Attempt> GetHistory(int userId)
     {
         return db.History(userId);
     }
@@ -32,3 +34,5 @@ public class AccountService
         db.UpdateProfile(userId, name);
     }
 }
+
+

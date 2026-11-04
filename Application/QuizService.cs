@@ -1,4 +1,5 @@
 ﻿using Csharperapp.Domain;
+using Csharperapp.Application.Models;
 using Csharperapp.Presentation.Models;
 using Csharperapp.Infrastructure;
 
@@ -97,6 +98,7 @@ public class QuizService
         return db.Result(attemptId, userId);
     }
 }
+
 
 
 

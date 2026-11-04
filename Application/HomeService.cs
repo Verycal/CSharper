@@ -17,3 +17,4 @@ public class HomeService
         return db.Categories();
     }
 }
+

@@ -1,4 +1,5 @@
 ﻿using Csharperapp.Domain;
+using Csharperapp.Application.Models;
 using Csharperapp.Presentation.Models;
 using Csharperapp.Application;
 using Microsoft.AspNetCore.Mvc;
@@ -131,6 +132,7 @@ public class AccountController : Controller
         return RedirectToAction("Profile");
     }
 }
+
 
 
 

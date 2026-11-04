@@ -1,4 +1,6 @@
-﻿using Csharperapp.Infrastructure;
+﻿using Csharperapp.Domain;
+using Csharperapp.Infrastructure;
+using Csharperapp.Application.Models;
 using Csharperapp.Presentation.Models;
 
 namespace Csharperapp.Application;
@@ -12,12 +14,12 @@ public class AdminService
         db = database;
     }
 
-    public object GetQuestions()
+    public List<(int Id, string Category, string Text)> GetQuestions()
     {
         return db.AdminQuestions();
     }
 
-    public object GetCategories()
+    public List<Category> GetCategories()
     {
         return db.Categories();
     }
@@ -42,3 +44,5 @@ public class AdminService
         db.DeleteQuestion(id);
     }
 }
+
+
