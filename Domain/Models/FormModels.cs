@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace Csharperapp.Application.Models;
+namespace Csharperapp.Presentation.Models;
 
 public class RegisterForm
 {
@@ -49,7 +49,5 @@ public class QuestionForm
     [Range(0, 3)]
     public int Correct { get; set; }
 }
-
-
 
 

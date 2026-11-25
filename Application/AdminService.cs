@@ -1,6 +1,6 @@
 using Csharperapp.Domain;
 using Csharperapp.Infrastructure;
-using Csharperapp.Application.Models;
+using Csharperapp.Presentation.Models;
 
 namespace Csharperapp.Application;
 
@@ -8,10 +8,7 @@ public class AdminService
 {
     private readonly DatabaseService db;
 
-    public AdminService(DatabaseService database)
-    {
-        db = database;
-    }
+    public AdminService() { db = new DatabaseService(); }
 
     public List<(int Id, string Category, string Text)> GetQuestions()
     {
@@ -43,5 +40,4 @@ public class AdminService
         db.DeleteQuestion(id);
     }
 }
-
 

@@ -1,5 +1,3 @@
-﻿using Csharperapp.Domain;
-using Csharperapp.Application.Models;
 using Csharperapp.Presentation.Models;
 using Csharperapp.Application;
 using Microsoft.AspNetCore.Mvc;
@@ -10,10 +8,7 @@ public class AccountController : Controller
 {
     private readonly AccountService db;
 
-    public AccountController(AccountService database)
-    {
-        db = database;
-    }
+    public AccountController() { db = new AccountService(); }
 
     [HttpGet]
     public IActionResult Register()

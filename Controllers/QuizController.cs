@@ -1,4 +1,4 @@
-﻿using Csharperapp.Application;
+using Csharperapp.Application;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Csharperapp.Controllers;
@@ -7,11 +7,8 @@ public class QuizController : Controller
 {
     private readonly QuizService quiz;
 
-    public QuizController(QuizService quizService)
-    {
-        quiz = quizService;
-    }
-
+    public QuizController() { quiz = new QuizService(); }
+    // depedency weghalen , zelf dingen maken met nieuw , conenction string in de code zetten 
     [HttpPost]
     [ValidateAntiForgeryToken]
     public IActionResult Start(int categoryId)

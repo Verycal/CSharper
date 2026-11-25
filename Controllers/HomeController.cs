@@ -1,4 +1,4 @@
-﻿using Csharperapp.Application;
+using Csharperapp.Application;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Csharperapp.Controllers;
@@ -7,10 +7,7 @@ public class HomeController : Controller
 {
     private readonly HomeService db;
 
-    public HomeController(HomeService database)
-    {
-        db = database;
-    }
+    public HomeController() { db = new HomeService(); }
 
     public IActionResult Index()
     {

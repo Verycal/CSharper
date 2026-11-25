@@ -1,5 +1,5 @@
 using Csharperapp.Domain;
-using Csharperapp.Application.Models;
+using Csharperapp.Presentation.Models;
 using Csharperapp.Infrastructure;
 
 namespace Csharperapp.Application;
@@ -8,10 +8,7 @@ public class QuizService
 {
     private readonly DatabaseService db;
 
-    public QuizService(DatabaseService database)
-    {
-        db = database;
-    }
+    public QuizService() { db = new DatabaseService(); }
 
     // Start a quiz only when the category has questions.
     public int? StartQuiz(int userId, int categoryId)
@@ -97,7 +94,6 @@ public class QuizService
         return db.Result(attemptId, userId);
     }
 }
-
 
 
 

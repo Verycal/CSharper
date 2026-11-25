@@ -1,5 +1,3 @@
-﻿using Csharperapp.Domain;
-using Csharperapp.Application.Models;
 using Csharperapp.Presentation.Models;
 using Csharperapp.Application;
 using Microsoft.AspNetCore.Mvc;
@@ -10,10 +8,7 @@ public class AdminController : Controller
 {
     private readonly AdminService db;
 
-    public AdminController(AdminService database)
-    {
-        db = database;
-    }
+    public AdminController() { db = new AdminService(); }
 
     // Only logged-in admins can manage questions.
     private bool IsAdmin()

@@ -8,11 +8,13 @@ builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession();
 
 // Register application and database services.
-builder.Services.AddScoped<QuizService>();
-builder.Services.AddScoped<AccountService>();
-builder.Services.AddScoped<AdminService>();
-builder.Services.AddScoped<HomeService>();
-builder.Services.AddScoped<DatabaseService>();
+
+
+// Infrastructure laag definieren new class ...
+
+// Application laag definieren new class ... en dan de infrastructure laag als dependency doorgeven aan de application class
+
+
 
 var app = builder.Build();
 

@@ -11,3 +11,11 @@ appsettings.Development.json
 .env
 .env.*
 secrets.json
+
+bin/
+obj/
+.vs/
+**/bin/
+**/obj/
+*.backup*
+*.before-fix-*

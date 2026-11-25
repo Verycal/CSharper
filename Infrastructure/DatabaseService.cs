@@ -1,5 +1,6 @@
+using Microsoft.Extensions.Configuration;
 using Csharperapp.Domain;
-using Csharperapp.Application.Models;
+using Csharperapp.Presentation.Models;
 using MySqlConnector;
 using Microsoft.AspNetCore.Identity;
 
@@ -9,10 +10,17 @@ public class DatabaseService
 {
     private readonly string connectionString;
 
-    public DatabaseService(IConfiguration config)
+    public DatabaseService()
     {
-        connectionString = config.GetConnectionString("MySql")
-            ?? throw new Exception("Missing MySql connection string.");
+        var options = new MySqlConnectionStringBuilder(
+            "Server=127.0.0.1;Port=3307;Database=csharper;User ID=root;");
+
+        options.Password =
+            Environment.GetEnvironmentVariable("CSHARPER_DB_PASSWORD")
+            ?? throw new InvalidOperationException(
+                "MySQL-wachtwoord ontbreekt.");
+
+        connectionString = options.ConnectionString;
     }
 
     private MySqlConnection Open()
@@ -584,7 +592,6 @@ public class DatabaseService
         cmd.ExecuteNonQuery();
     }
 }
-
 
 
 

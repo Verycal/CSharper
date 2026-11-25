@@ -4,8 +4,30 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
-
   <ItemGroup>
     <PackageReference Include="MySqlConnector" Version="2.6.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="Application\Application.csproj" />
+    <ProjectReference Include="Domain\Domain.csproj" />
+    <ProjectReference Include="Infrastructure\Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Remove="Application/**/*.cs" />
+    <Compile Remove="Infrastructure/**/*.cs" />
+    <Compile Remove="Presentation/**/*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Remove="Domain/**/*.cs" />
+    <Compile Remove="CSharperMVCController/**/*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Presentation/Models/**/*.cs" />
+    <Content Remove="Presentation/Views/**/*.cshtml" />
+    <RazorGenerate Remove="Presentation/Views/**/*.cshtml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Remove="DomainCSharper/**/*.cs" />
+    <Compile Remove="**/obj/**/*.cs;**/bin/**/*.cs" />
   </ItemGroup>
 </Project>

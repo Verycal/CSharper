@@ -1,6 +1,6 @@
 using Csharperapp.Domain;
 using Csharperapp.Infrastructure;
-using Csharperapp.Application.Models;
+using Csharperapp.Presentation.Models;
 
 namespace Csharperapp.Application;
 
@@ -8,10 +8,7 @@ public class AccountService
 {
     private readonly DatabaseService db;
 
-    public AccountService(DatabaseService database)
-    {
-        db = database;
-    }
+    public AccountService() { db = new DatabaseService(); }
 
     public int Register(RegisterForm form)
     {
@@ -33,5 +30,4 @@ public class AccountService
         db.UpdateProfile(userId, name);
     }
 }
-
 
