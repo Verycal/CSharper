@@ -7,14 +7,6 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession();
 
-// Register application and database services.
-
-
-// Infrastructure laag definieren new class ...
-
-// Application laag definieren new class ... en dan de infrastructure laag als dependency doorgeven aan de application class
-
-
 
 var app = builder.Build();
 

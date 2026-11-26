@@ -1,4 +1,4 @@
-using Microsoft.Extensions.Configuration;
+﻿using Microsoft.Extensions.Configuration;
 using Csharperapp.Domain;
 using Csharperapp.Presentation.Models;
 using MySqlConnector;
@@ -592,6 +592,7 @@ public class DatabaseService
         cmd.ExecuteNonQuery();
     }
 }
+
 
 
 
