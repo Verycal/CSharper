@@ -1,52 +1,67 @@
 ﻿@model Question
 
-<section class="card">
-    <p>Question @ViewBag.Number of @ViewBag.Total</p>
+@{
+    int number = ViewBag.Number;
+    int total = ViewBag.Total;
+    int seconds = ViewBag.Seconds;
+    int progress = total > 0 ? (int)Math.Round((number - 1) * 100.0 / total) : 0;
+    int answerIndex = 0;
+}
 
-    <h2>@Model.Text</h2>
+<section class="quiz-panel">
+    <div class="quiz-heading">
+        <h1>@ViewBag.CategoryName</h1>
+        <span class="quiz-counter">Question @number of @total</span>
+        <span class="quiz-timer">Time left: <strong id="timer">@seconds</strong>s</span>
+    </div>
 
-    <p>
-        Time left:
-        <strong id="timer">@ViewBag.Seconds</strong>s
-    </p>
+    <div class="quiz-progress" role="progressbar"
+         aria-valuenow="@progress" aria-valuemin="0" aria-valuemax="100">
+        <div id="timeProgress" style="width: 100%"></div>
+    </div>
+
+    <div class="quiz-question">@Model.Text</div>
 
     <form id="answerForm" asp-action="Answer" method="post">
         @Html.AntiForgeryToken()
-
         <input type="hidden" name="questionId" value="@Model.Id" />
 
-        @foreach (var choice in Model.Choices)
-        {
-            <label class="choice">
-                <input type="radio"
-                       name="choiceId"
-                       value="@choice.Id"
-                       required />
-                @choice.Text
-            </label>
-        }
+        <div class="quiz-answers">
+            @foreach (var choice in Model.Choices)
+            {
+                <label class="quiz-option">
+                    <input type="radio" name="choiceId" value="@choice.Id" required />
+                    <span class="quiz-letter">@((char)('A' + answerIndex))</span>
+                    <span>@choice.Text</span>
+                </label>
+                answerIndex++;
+            }
+        </div>
 
-        <button id="send" type="submit">Submit answer</button>
+        <div class="quiz-bottom">
+            <span class="quiz-hint">Choose an answer to continue.</span>
+            <button id="send" type="submit">Submit answer</button>
+        </div>
     </form>
 </section>
 
 <script>
-    let left = @ViewBag.Seconds;
-    let sent = false;
-
-    const timerText = document.getElementById("timer");
+(() => {
     const form = document.getElementById("answerForm");
     const button = document.getElementById("send");
+    const timerText = document.getElementById("timer");
+    const timeProgress = document.getElementById("timeProgress");
+    const totalTime = Math.max(1, @seconds * 1000);
+    const deadline = Date.now() + (@seconds * 1000);
+    let submitted = false;
 
-    // Submit without an answer when the time runs out.
     function timeUp() {
-        if (sent) return;
+        if (submitted) return;
+        submitted = true;
+        clearInterval(interval);
 
-        sent = true;
-        clearInterval(timer);
-
-        // Remove required so the form can submit without a choice.
         form.querySelectorAll('input[type="radio"]').forEach(input => {
+            input.checked = false;
             input.required = false;
         });
 
@@ -54,27 +69,24 @@
         form.requestSubmit();
     }
 
-    // Continue counting from the remaining time.
-    const timer = setInterval(() => {
-        left = Math.max(0, left - 1);
-        timerText.textContent = left;
+    function tick() {
+        const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+        timerText.textContent = remaining;
+        const remainingMs = Math.max(0, deadline - Date.now());
+        timeProgress.style.width = (remainingMs / totalTime * 100) + "%";
+        if (remaining === 0) timeUp();
+    }
 
-        if (left === 0) {
-            timeUp();
-        }
-    }, 1000);
+    const interval = setInterval(tick, 200);
 
-    // Prevent submitting the same answer twice.
     form.addEventListener("submit", () => {
-        sent = true;
-        clearInterval(timer);
+        if (submitted) return;
+        submitted = true;
+        clearInterval(interval);
         button.disabled = true;
     });
 
-    // The question may already have expired before the page loaded.
-    if (left <= 0) {
-        timeUp();
-    }
+    tick();
+})();
 </script>
-
 

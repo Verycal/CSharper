@@ -1,4 +1,4 @@
-using Csharperapp.Domain;
+﻿using Csharperapp.Domain;
 using Csharperapp.Infrastructure;
 using Csharperapp.Presentation.Models;
 
@@ -22,7 +22,7 @@ public class AdminService
 
     public bool CategoryExists(int categoryId)
     {
-        return db.Categories().Any(c => c.Id == categoryId);
+        return db.CategoryExists(categoryId); 
     }
 
     public QuestionForm? GetQuestion(int id)
@@ -40,4 +40,5 @@ public class AdminService
         db.DeleteQuestion(id);
     }
 }
+
 

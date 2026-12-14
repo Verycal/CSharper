@@ -1,4 +1,4 @@
-using Csharperapp.Application;
+﻿using Csharperapp.Application;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Csharperapp.Controllers;
@@ -75,6 +75,7 @@ public class QuizController : Controller
         }
 
         ViewBag.Seconds = quiz.GetRemainingSeconds(category, started);
+        ViewBag.CategoryName = category.Name;
         ViewBag.Number = index + 1;
         ViewBag.Total = questions.Count;
 
@@ -126,7 +127,12 @@ public class QuizController : Controller
         ViewBag.Explanation = result.Explanation;
         ViewBag.Points = result.Points;
 
-        return View("Feedback");
+        ViewBag.SelectedChoiceId = choiceId;
+        ViewBag.CategoryName = category.Name;
+        ViewBag.Number = index + 1;
+        ViewBag.Total = questions.Count;
+
+        return View("Feedback", questions[index]);
     }
 
     public IActionResult Result(int id)
@@ -144,5 +150,7 @@ public class QuizController : Controller
         return View(result);
     }
 }
+
+
 
 

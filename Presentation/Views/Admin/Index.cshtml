@@ -1,59 +1,197 @@
 ﻿@model List<(int Id, string Category, string Text)>
 
-<h1>Question management</h1>
+@{
+    ViewData["Title"] = "Question Management";
+    var categories = Model.Select(q => q.Category)
+                          .Distinct()
+                          .OrderBy(c => c)
+                          .ToList();
+}
 
-<p>
-    <a class="button" asp-action="Edit">Add question</a>
-</p>
+<div class="admin-page">
+    <div class="admin-header">
+        <div>
+            <div class="admin-eyebrow">ADMIN DASHBOARD</div>
+            <h1>Question Maker</h1>
+            <p>View, filter, add, edit and delete quiz questions.</p>
+        </div>
 
-<section class="card">
-    @if (Model.Count == 0)
-    {
-        <p>No questions have been added yet.</p>
-    }
-    else
-    {
-        <table>
-            <thead>
-                <tr>
-                    <th>Category</th>
-                    <th>Question</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
+        <a class="admin-add-btn" asp-action="Edit">
+            <span aria-hidden="true">+</span> Add question
+        </a>
+    </div>
 
-            <tbody>
-                @foreach (var question in Model)
+    <div class="admin-stats">
+        <div class="admin-stat">
+            <span>Total questions</span>
+            <strong>@Model.Count</strong>
+        </div>
+        <div class="admin-stat">
+            <span>Categories</span>
+            <strong>@categories.Count</strong>
+        </div>
+    </div>
+
+    <section class="admin-panel">
+        <div class="admin-toolbar">
+            <div class="admin-search">
+                <span aria-hidden="true">&#9906;</span>
+                <input id="questionSearch"
+                       type="search"
+                       placeholder="Search questions..."
+                       aria-label="Search questions" />
+            </div>
+
+            <select id="categoryFilter" aria-label="Filter by category">
+                <option value="">All categories</option>
+                @foreach (var category in categories)
                 {
-                    <tr>
-                        <td>@question.Category</td>
-                        <td>@question.Text</td>
-                        <td>
-                            <a asp-action="Edit"
-                               asp-route-id="@question.Id">
-                                Edit
-                            </a>
-
-                            <form asp-action="Delete"
-                                  method="post"
-                                  onsubmit="return confirm('Are you sure you want to delete this question?')">
-
-                                @Html.AntiForgeryToken()
-
-                                <input type="hidden"
-                                       name="id"
-                                       value="@question.Id" />
-
-                                <button type="submit" class="danger">
-                                    Delete
-                                </button>
-                            </form>
-                        </td>
-                    </tr>
+                    <option value="@category">@category</option>
                 }
-            </tbody>
-        </table>
+            </select>
+        </div>
+
+        <div class="admin-table-scroll">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>Question</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="questionTableBody">
+                    @foreach (var question in Model)
+                    {
+                        <tr class="question-row"
+                            data-category="@question.Category">
+                            <td>
+                                <span class="admin-category">
+                                    @question.Category
+                                </span>
+                            </td>
+
+                            <td class="admin-question-text">
+                                @question.Text
+                            </td>
+
+                            <td>
+                                <div class="admin-actions">
+                                    <a class="admin-edit"
+                                       asp-action="Edit"
+                                       asp-route-id="@question.Id">
+                                        Edit
+                                    </a>
+
+                                    <form asp-action="Delete"
+                                          method="post"
+                                          onsubmit="return confirm('Are you sure you want to delete this question?')">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden"
+                                               name="id"
+                                               value="@question.Id" />
+
+                                        <button type="submit"
+                                                class="admin-delete">
+                                            Delete
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="admin-footer">
+            <span id="questionCount">
+                Showing @Model.Count questions
+            </span>
+
+            <div class="admin-pagination">
+                <button type="button" id="prevPage">Previous</button>
+                <span id="pageInfo">Page 1</span>
+                <button type="button" id="nextPage">Next</button>
+            </div>
+        </div>
+
+        <p id="noQuestionsFound"
+           class="admin-empty"
+           hidden>
+            No questions match your search.
+        </p>
+    </section>
+</div>
+
+<script>
+(function () {
+    const search = document.getElementById("questionSearch");
+    const filter = document.getElementById("categoryFilter");
+    const rows = Array.from(document.querySelectorAll(".question-row"));
+    const count = document.getElementById("questionCount");
+    const empty = document.getElementById("noQuestionsFound");
+
+    const prev = document.getElementById("prevPage");
+    const next = document.getElementById("nextPage");
+    const pageInfo = document.getElementById("pageInfo");
+
+    const pageSize = 8;
+    let currentPage = 1;
+
+    function updateQuestions(resetPage = false) {
+        if (resetPage) currentPage = 1;
+
+        const query = search.value.toLowerCase().trim();
+        const category = filter.value;
+
+        const matches = rows.filter(row => {
+            const text = row.textContent.toLowerCase();
+            return text.includes(query) &&
+                (!category || row.dataset.category === category);
+        });
+
+        const totalPages = Math.max(1, Math.ceil(matches.length / pageSize));
+        currentPage = Math.min(currentPage, totalPages);
+
+        rows.forEach(row => row.hidden = true);
+
+        const start = (currentPage - 1) * pageSize;
+        matches.slice(start, start + pageSize)
+            .forEach(row => row.hidden = false);
+
+        const from = matches.length === 0 ? 0 : start + 1;
+        const to = Math.min(start + pageSize, matches.length);
+
+        count.textContent =
+            `Showing ${from}-${to} of ${matches.length} questions`;
+
+        pageInfo.textContent = `Page ${currentPage} of ${totalPages}`;
+
+        prev.disabled = currentPage === 1;
+        next.disabled = currentPage === totalPages;
+
+        empty.hidden = matches.length !== 0;
     }
-</section>
+
+    search.addEventListener("input", () => updateQuestions(true));
+    filter.addEventListener("change", () => updateQuestions(true));
+
+    prev.addEventListener("click", () => {
+        if (currentPage > 1) {
+            currentPage--;
+            updateQuestions();
+        }
+    });
+
+    next.addEventListener("click", () => {
+        currentPage++;
+        updateQuestions();
+    });
+
+    updateQuestions();
+})();
+</script>
 
 

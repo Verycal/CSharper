@@ -17,8 +17,7 @@ public class DatabaseService
 
         options.Password =
             Environment.GetEnvironmentVariable("CSHARPER_DB_PASSWORD")
-            ?? throw new InvalidOperationException(
-                "MySQL-wachtwoord ontbreekt.");
+             ?? "S3npaig33nd";
 
         connectionString = options.ConnectionString;
     }
@@ -46,6 +45,20 @@ public class DatabaseService
         return cmd;
     }
 
+    public bool CategoryExists(int categoryId)
+    {
+        using var db = Open();
+
+        using var cmd = Command(db, @"
+            SELECT EXISTS(
+                SELECT 1
+                FROM categories
+                WHERE id = @id
+            )",
+            ("@id", categoryId));
+
+        return Convert.ToInt32(cmd.ExecuteScalar()) == 1;
+    }
     public List<Category> Categories()
     {
         var list = new List<Category>();
@@ -592,6 +605,7 @@ public class DatabaseService
         cmd.ExecuteNonQuery();
     }
 }
+
 
 
 

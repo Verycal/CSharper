@@ -1,28 +1,72 @@
 ﻿@model List<Category>
 
-<h1>Choose a category</h1>
-<p>Select a topic to start your C# quiz.</p>
+@{
+    ViewData["Title"] = "Explore quizzes";
+}
 
-<div class="grid">
-    @foreach (var category in Model)
-    {
-        <section class="card">
-            <h2>@category.Name</h2>
+<div class="home-page">
+    <section class="home-hero">
+        
 
-            <p>
-                @category.Count questions &middot;
-                @category.Seconds seconds per question
-            </p>
+        <h1>Sharpen your C# skills.</h1>
+        <p>
+            Practice your knowledge with short, focused quizzes.
+            Pick a topic and start learning.
+        </p>
 
-            <form asp-controller="Quiz" asp-action="Start" method="post">
-                <input type="hidden"
-                       name="categoryId"
-                       value="@category.Id" />
+        <div class="hero-stats">
+            <span><strong>@Model.Count</strong> topics</span>
+            <span><strong>@Model.Sum(c => c.Count)</strong> questions</span>
+            <span>Learn at your own pace</span>
+        </div>
+    </section>
 
-                <button type="submit" disabled="@(category.Count == 0)">
-                    Play Now
-                </button>
-            </form>
-        </section>
-    }
+    <section class="category-section">
+        <div class="section-heading">
+            <div>
+                <h2>Explore topics</h2>
+                <p>Choose an area to test your knowledge.</p>
+            </div>
+            
+        </div>
+
+        <div class="category-grid">
+            @foreach (var category in Model)
+            {
+                var info = category.Name switch
+                {
+                    "C# Basics" => ("01", "Learn syntax, variables and fundamental C# concepts."),
+                    "ASP.NET MVC" => ("02", "Understand controllers, views and web applications."),
+                    "OOP Concepts" => ("03", "Explore classes, inheritance and object-oriented design."),
+                    "LINQ & Collections" => ("04", "Work with collections, queries and data filtering."),
+                    "Advanced C#" => ("05", "Challenge yourself with advanced language features."),
+                    ".NET Ecosystem" => ("06", "Discover the tools and frameworks behind .NET."),
+                    _ => ("CS", "Test your knowledge in this topic.")
+                };
+
+                <article class="topic-card">
+                    
+
+                    <h3>@category.Name</h3>
+                    <p class="topic-description">@info.Item2</p>
+
+                    <div class="topic-meta">
+                        <span>@category.Count questions</span>
+                        <span class="meta-separator"></span>
+                        <span>@category.Seconds sec / question</span>
+                    </div>
+
+                    <form asp-controller="Quiz" asp-action="Start" method="post">
+                        <input type="hidden" name="categoryId" value="@category.Id" />
+                        <button class="topic-start" type="submit"
+                                disabled="@(category.Count == 0)">
+                            Start quiz <span aria-hidden="true">→</span>
+                        </button>
+                    </form>
+                </article>
+            }
+        </div>
+    </section>
 </div>
+
+

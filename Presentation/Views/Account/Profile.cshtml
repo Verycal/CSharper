@@ -1,47 +1,118 @@
 ﻿@model List<Attempt>
+@{
+    ViewData["Title"] = "My Progress";
+    var attempts = Model ?? new List<Attempt>();
+    int totalQuizzes = attempts.Count;
+    int totalPoints = attempts.Sum(a => a.Points + a.Bonus);
+    int totalCorrect = attempts.Sum(a => a.Correct);
+    int totalQuestions = attempts.Sum(a => a.Total);
+    double averageScore = totalQuizzes == 0 ? 0 : attempts.Average(a => a.Points + a.Bonus);
+    double accuracy = totalQuestions == 0 ? 0 : 100.0 * totalCorrect / totalQuestions;
+    var categories = attempts.GroupBy(a => a.Category)
+        .Select(g => new {
+            Name = g.Key,
+            Played = g.Count(),
+            Correct = g.Sum(a => a.Correct),
+            Questions = g.Sum(a => a.Total),
+            Points = g.Sum(a => a.Points + a.Bonus)
+        })
+        .OrderBy(g => g.Name).ToList();
+    var recent = attempts.OrderByDescending(a => a.Date).Take(8).ToList();
+}
 
-<section class="card">
-    <h1>Profile</h1>
+<div class="progress-page">
+    <div class="progress-page-header">
+        <div>
+            <div class="progress-eyebrow">YOUR DASHBOARD</div>
+            <h1>My Progress</h1>
+            <p>Track your C# quiz performance and see how far you've come.</p>
+        </div>
+        <a class="progress-primary-btn" asp-controller="Home" asp-action="Index">Take another quiz</a>
+    </div>
 
-    <p>Welcome, @Context.Session.GetString("Name")</p>
+    <section class="progress-profile-panel" aria-label="Profile settings">
+        <div>
+            <h2>Profile</h2>
+            <p>Welcome, <strong>@Context.Session.GetString("Name")</strong></p>
+        </div>
+        <form asp-action="UpdateName" method="post" class="progress-name-form">
+            @Html.AntiForgeryToken()
+            <label for="profileName">Change username</label>
+            <div class="progress-name-controls">
+                <input id="profileName" name="name" value="@Context.Session.GetString("Name")" minlength="3" maxlength="60" required />
+                <button type="submit">Save name</button>
+            </div>
+        </form>
+        @if (TempData["Error"] != null)
+        {
+            <p class="progress-error" role="alert">@TempData["Error"]</p>
+        }
+    </section>
 
-    <form asp-action="UpdateName" method="post">
-        <label>
-            Change name
-            <input name="name"
-                   value="@Context.Session.GetString("Name")"
-                   maxlength="60"
-                   required />
-        </label>
+    <section aria-label="Quiz statistics">
+        <div class="progress-section-heading"><h2>Overview</h2><span>Your learning at a glance</span></div>
+        <div class="progress-stats-grid">
+            <div class="progress-stat"><span>Quizzes played</span><strong>@totalQuizzes</strong><small>Completed attempts</small></div>
+            <div class="progress-stat"><span>Total points</span><strong>@totalPoints.ToString("N0")</strong><small>Including speed bonuses</small></div>
+            <div class="progress-stat"><span>Average score</span><strong>@Math.Round(averageScore).ToString("N0")</strong><small>Points per quiz</small></div>
+            <div class="progress-stat"><span>Overall accuracy</span><strong>@Math.Round(accuracy)%</strong><small>@totalCorrect of @totalQuestions correct</small></div>
+        </div>
+    </section>
 
-        <button type="submit">Save name</button>
-    </form>
-</section>
+    <section class="progress-panel" aria-label="Category performance">
+        <div class="progress-section-heading"><h2>Performance by category</h2><span>Accuracy across your quizzes</span></div>
+        @if (categories.Count == 0)
+        {
+            <p class="progress-empty">No category results yet. Complete a quiz to see your progress.</p>
+        }
+        else
+        {
+            <div class="progress-category-list">
+                @foreach (var category in categories)
+                {
+                    double percent = category.Questions == 0 ? 0 : 100.0 * category.Correct / category.Questions;
+                    int width = (int)Math.Round(percent);
+                    <div class="progress-category">
+                        <div class="progress-category-top">
+                            <strong>@category.Name</strong>
+                            <span>@Math.Round(percent)% accuracy</span>
+                        </div>
+                        <div class="progress-track" role="progressbar" aria-label="@category.Name accuracy" aria-valuenow="@width" aria-valuemin="0" aria-valuemax="100">
+                            <div style="width: @(width)%"></div>
+                        </div>
+                        <div class="progress-category-bottom">@category.Played quizzes Â· @category.Correct / @category.Questions correct Â· @category.Points points</div>
+                    </div>
+                }
+            </div>
+        }
+    </section>
 
-<h2>Your quiz history</h2>
-
-<section class="card">
-    <table>
-        <thead>
-            <tr>
-                <th>Date</th>
-                <th>Category</th>
-                <th>Correct</th>
-                <th>Points</th>
-            </tr>
-        </thead>
-
-        <tbody>
-            @foreach (var attempt in Model)
-            {
-                <tr>
-                    <td>@attempt.Date.ToString("yyyy-MM-dd")</td>
-                    <td>@attempt.Category</td>
-                    <td>@attempt.Correct / @attempt.Total</td>
-                    <td>@(attempt.Points + attempt.Bonus)</td>
-                </tr>
-            }
-        </tbody>
-    </table>
-</section>
-
+    <section class="progress-panel" aria-label="Recent quizzes">
+        <div class="progress-section-heading"><h2>Recent quizzes</h2><span>Your latest 8 attempts</span></div>
+        @if (recent.Count == 0)
+        {
+            <p class="progress-empty">You haven't completed any quizzes yet.</p>
+        }
+        else
+        {
+            <div class="progress-table-wrap">
+                <table class="progress-table">
+                    <thead><tr><th>Date</th><th>Category</th><th>Correct</th><th>Accuracy</th><th>Points</th></tr></thead>
+                    <tbody>
+                        @foreach (var attempt in recent)
+                        {
+                            int pct = attempt.Total == 0 ? 0 : (int)Math.Round(100.0 * attempt.Correct / attempt.Total);
+                            <tr>
+                                <td>@attempt.Date.ToString("dd MMM yyyy")</td>
+                                <td><span class="progress-category-pill">@attempt.Category</span></td>
+                                <td>@attempt.Correct / @attempt.Total</td>
+                                <td>@pct%</td>
+                                <td><strong>@(attempt.Points + attempt.Bonus)</strong></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>

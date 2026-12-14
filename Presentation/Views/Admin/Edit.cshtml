@@ -1,71 +1,53 @@
 ﻿@model QuestionForm
-
-<section class="card">
-    <h1>@(Model.Id == 0 ? "Add question" : "Edit question")</h1>
-
+@{
+    bool isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "Add question" : "Edit question";
+}
+<div class="approved-editor">
+    <div class="approved-editor-heading">
+        <h1>@(isNew ? "Add question" : "Edit question")</h1>
+        <p>Fill in the question, four answers, and select the correct one.</p>
+    </div>
     <form asp-action="Edit" method="post">
         @Html.AntiForgeryToken()
-
         <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="ModelOnly" class="approved-validation" role="alert"></div>
+        <div class="approved-editor-grid">
+            <div class="approved-editor-fields">
+                <label for="CategoryId">Category</label>
+                <select asp-for="CategoryId" required>
+                    <option value="">Choose a category</option>
+                    @foreach (Category category in ViewBag.Categories)
+                    {
+                        <option value="@category.Id">@category.Name</option>
+                    }
+                </select>
+                <span asp-validation-for="CategoryId" class="approved-field-error"></span>
 
-        <div asp-validation-summary="All" class="error"></div>
+                <label for="Text">Question text</label>
+                <textarea asp-for="Text" maxlength="500" rows="4" placeholder="Type the question here..." required></textarea>
+                <span asp-validation-for="Text" class="approved-field-error"></span>
 
-        <label>
-            Category
-            <select asp-for="CategoryId" required>
-                <option value="">Choose a category</option>
-
-                @foreach (Category category in ViewBag.Categories)
-                {
-                    <option value="@category.Id">@category.Name</option>
-                }
-            </select>
-        </label>
-
-        <label>
-            Question
-            <input asp-for="Text" maxlength="500" required />
-        </label>
-
-        <label>
-            Explanation
-            <input asp-for="Explanation" maxlength="500" required />
-        </label>
-
-        <label>
-            Answer A
-            <input asp-for="A" maxlength="300" required />
-        </label>
-
-        <label>
-            Answer B
-            <input asp-for="B" maxlength="300" required />
-        </label>
-
-        <label>
-            Answer C
-            <input asp-for="C" maxlength="300" required />
-        </label>
-
-        <label>
-            Answer D
-            <input asp-for="D" maxlength="300" required />
-        </label>
-
-        <label>
-            Correct answer
-            <select asp-for="Correct" required>
-                <option value="0">A</option>
-                <option value="1">B</option>
-                <option value="2">C</option>
-                <option value="3">D</option>
-            </select>
-        </label>
-
-        <button type="submit">Save question</button>
-
-        <a asp-action="Index">Cancel</a>
+                <label for="Explanation">Explanation</label>
+                <textarea asp-for="Explanation" maxlength="500" rows="3" placeholder="Explain the correct answer..." required></textarea>
+                <span asp-validation-for="Explanation" class="approved-field-error"></span>
+            </div>
+            <fieldset class="approved-answer-fields">
+                <legend>Answer options <span>(select the correct one)</span></legend>
+                <div class="approved-answer-row"><input type="radio" asp-for="Correct" value="0" id="correctA" /><label for="correctA">A</label><input asp-for="A" maxlength="300" placeholder="Answer A" required aria-label="Answer A" /></div>
+                <span asp-validation-for="A" class="approved-field-error"></span>
+                <div class="approved-answer-row"><input type="radio" asp-for="Correct" value="1" id="correctB" /><label for="correctB">B</label><input asp-for="B" maxlength="300" placeholder="Answer B" required aria-label="Answer B" /></div>
+                <span asp-validation-for="B" class="approved-field-error"></span>
+                <div class="approved-answer-row"><input type="radio" asp-for="Correct" value="2" id="correctC" /><label for="correctC">C</label><input asp-for="C" maxlength="300" placeholder="Answer C" required aria-label="Answer C" /></div>
+                <span asp-validation-for="C" class="approved-field-error"></span>
+                <div class="approved-answer-row"><input type="radio" asp-for="Correct" value="3" id="correctD" /><label for="correctD">D</label><input asp-for="D" maxlength="300" placeholder="Answer D" required aria-label="Answer D" /></div>
+                <span asp-validation-for="D" class="approved-field-error"></span>
+                <span asp-validation-for="Correct" class="approved-field-error"></span>
+            </fieldset>
+        </div>
+        <div class="approved-editor-actions">
+            <button type="submit" class="approved-btn approved-primary">Save question</button>
+            <a class="approved-btn approved-outline" asp-action="Index">Cancel</a>
+        </div>
     </form>
-</section>
-
-
+</div>

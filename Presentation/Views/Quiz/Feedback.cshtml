@@ -1,14 +1,61 @@
-﻿<section class="card">
-    <h1>@(ViewBag.Correct ? "Correct!" : "Incorrect")</h1>
+﻿@model Question
 
-    <p>
-        Correct answer:
-        <strong>@ViewBag.Answer</strong>
-    </p>
+@{
+    int number = ViewBag.Number;
+    int total = ViewBag.Total;
+    int progress = total > 0 ? (int)Math.Round(number * 100.0 / total) : 0;
+    int? selectedId = ViewBag.SelectedChoiceId;
+    bool correct = ViewBag.Correct;
+    int answerIndex = 0;
+}
 
-    <p>@ViewBag.Explanation</p>
-    <p>Points earned: @ViewBag.Points</p>
+<section class="quiz-panel">
+    <div class="quiz-heading">
+        <h1>@ViewBag.CategoryName</h1>
+        <span class="quiz-counter">Question @number of @total</span>
+        <span class="quiz-timer">Answer submitted</span>
+    </div>
 
-    <a class="button" asp-action="Play">Next question</a>
+    <div class="quiz-progress" role="progressbar"
+         aria-valuenow="@progress" aria-valuemin="0" aria-valuemax="100">
+        <div style="width: @(progress)%"></div>
+    </div>
+
+    <div class="quiz-question">@Model.Text</div>
+
+    <div class="quiz-answers">
+        @foreach (var choice in Model.Choices)
+        {
+            string state = choice.Correct
+                ? "is-correct"
+                : selectedId == choice.Id ? "is-incorrect" : "";
+
+            <div class="quiz-option @state">
+                <span class="quiz-letter">@((char)('A' + answerIndex))</span>
+                <span>@choice.Text</span>
+                @if (choice.Correct)
+                {
+                    <span class="quiz-answer-status">Correct answer</span>
+                }
+                else if (selectedId == choice.Id)
+                {
+                    <span class="quiz-answer-status">Your answer</span>
+                }
+            </div>
+            answerIndex++;
+        }
+    </div>
+
+    <div class="quiz-feedback-bottom">
+        <div class="quiz-feedback @(correct ? "feedback-correct" : "feedback-incorrect")">
+            <strong>@(correct ? "Correct!" : "Incorrect")</strong>
+            <p>@ViewBag.Explanation</p>
+            <small>@ViewBag.Points points earned</small>
+        </div>
+
+        <a class="button quiz-next" asp-action="Play">
+            @(number == total ? "See results" : "Next question")
+            <span aria-hidden="true">→</span>
+        </a>
+    </div>
 </section>
-

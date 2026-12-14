@@ -5,13 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>CSharper</title>
     <link rel="stylesheet" href="~/css/site.css" />
+    <link rel="icon" type="image/png" href="/favicon-csharper.png" />
 </head>
 <body>
     <header>
         <nav>
-            <a asp-controller="Home" asp-action="Index">
-                <strong>CSharper</strong>
-            </a>
+            <a class="brand" asp-controller="Home" asp-action="Index">
+    <img src="/csharper-logo-trimmed.png" alt="CSharper" class="site-logo-full" />
+</a>
 
             <div class="links">
                 @if (Context.Session.GetInt32("UserId") != null)
@@ -41,4 +42,7 @@
     </main>
 </body>
 </html>
+
+
+
 

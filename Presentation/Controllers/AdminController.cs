@@ -47,11 +47,16 @@ public class AdminController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Edit(QuestionForm form)
+    public IActionResult Edit([Bind("Id,CategoryId,Text,Explanation,A,B,C,D,Correct")] QuestionForm form)
     {
         if (!IsAdmin())
             return Forbid();
 
+        // Reject values outside the four supported answers.
+        if (form.Correct < 0 || form.Correct > 3)
+        {
+            ModelState.AddModelError("Correct", "Choose answer A, B, C or D.");
+        }
         // Make sure the selected category exists.
         if (!db.CategoryExists(form.CategoryId))
         {

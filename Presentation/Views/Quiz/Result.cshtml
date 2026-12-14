@@ -1,24 +1,22 @@
 ﻿@model Attempt
-
-<section class="card">
-    <h1>Quiz complete!</h1>
-
-    <p>@Model.Category</p>
-
-    <h2>@Model.Correct / @Model.Total correct</h2>
-
-    <p>
-        Percentage:
-        @(Model.Total == 0 ? 0 : Math.Round(100.0 * Model.Correct / Model.Total))%
-    </p>
-
-    <p>Base points: @Model.Points</p>
-    <p>Speed bonus: @Model.Bonus</p>
-
-    <h2>Total points: @(Model.Points + Model.Bonus)</h2>
-
-    <a class="button" asp-controller="Home" asp-action="Index">
-        Back to categories
-    </a>
+@{
+    ViewData["Title"] = "Quiz results";
+    int accuracy = Model.Total == 0 ? 0 : (int)Math.Round(100.0 * Model.Correct / Model.Total);
+    int totalPoints = Model.Points + Model.Bonus;
+}
+<section class="approved-result">
+    <div class="approved-result-icon" aria-hidden="true">&#10003;</div>
+    <h1>Quiz finished!</h1>
+    <p class="approved-subtitle">@Model.Category</p>
+    <div class="approved-total">@totalPoints.ToString("N0") <span>points</span></div>
+    <div class="approved-result-rows">
+        <div><span>Correct answers</span><strong>@Model.Correct of @Model.Total</strong></div>
+        <div><span>Percentage correct</span><strong>@accuracy%</strong></div>
+        <div><span>Speed bonus earned</span><strong>@Model.Bonus.ToString("N0") points</strong></div>
+    </div>
+    <div class="approved-result-actions">
+        <a class="approved-btn approved-primary" asp-controller="Home" asp-action="Index">Play again</a>
+        <a class="approved-btn approved-outline" asp-controller="Progress" asp-action="Index">My progress</a>
+        <a class="approved-btn approved-outline approved-wide" asp-controller="Home" asp-action="Index">Back to categories</a>
+    </div>
 </section>
-
