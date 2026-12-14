@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Configuration;
 using Csharperapp.Domain;
 using Csharperapp.Presentation.Models;
 using MySqlConnector;
@@ -16,8 +16,7 @@ public class DatabaseService
             "Server=127.0.0.1;Port=3307;Database=csharper;User ID=root;");
 
         options.Password =
-            Environment.GetEnvironmentVariable("CSHARPER_DB_PASSWORD")
-             ?? "S3npaig33nd";
+            Environment.GetEnvironmentVariable("CSHARPER_DB_PASSWORD") ?? throw new InvalidOperationException("CSHARPER_DB_PASSWORD is not configured.");
 
         connectionString = options.ConnectionString;
     }
@@ -605,6 +604,7 @@ public class DatabaseService
         cmd.ExecuteNonQuery();
     }
 }
+
 
 
 
